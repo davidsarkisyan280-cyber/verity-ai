@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#eef6ff">
+  <title>Verity AI</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #eef6ff;
+      color: #15365d;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      padding: 16px 20px;
+      background: white;
+      border-bottom: 1px solid #dceaff;
+    }
+
+    .avatar {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #d8eaff;
+    }
+
+    .brand-name {
+      font-size: 23px;
+      font-weight: 800;
+      color: #1764c0;
+    }
+
+    .username {
+      margin-top: 4px;
+      font-size: 13px;
+      color: #6b91bd;
+    }
+
+    main {
+      width: min(100% - 28px, 760px);
+      margin: 28px auto;
+    }
+
+    .welcome {
+      margin-bottom: 22px;
+    }
+
+    .welcome h1 {
+      font-size: 27px;
+      margin-bottom: 8px;
+    }
+
+    .welcome p {
+      color: #6685a9;
+    }
+
+    .panel {
+      background: white;
+      border: 1px solid #dceaff;
+      border-radius: 18px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 5px 20px #2866a00d;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 12px;
+      padding: 12px 16px;
+      background: #e7f1ff;
+      color: #2366b2;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button.active,
+    .generate {
+      background: #2478df;
+      color: white;
+    }
+
+    textarea,
+    input {
+      width: 100%;
+      border: 1px solid #d6e5f7;
+      border-radius: 12px;
+      padding: 14px;
+      font: inherit;
+      outline: none;
+      background: #fbfdff;
+      color: #15365d;
+    }
+
+    textarea {
+      min-height: 125px;
+      resize: vertical;
+    }
+
+    .field-label {
+      display: block;
+      font-weight: 700;
+      margin: 16px 0 9px;
+    }
+
+    .generate {
+      width: 100%;
+      margin-top: 18px;
+      font-size: 16px;
+    }
+
+    .secondary {
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    .settings-title {
+      margin-top: 0;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    footer {
+      text-align: center;
+      color: #8aa5c5;
+      padding: 25px;
+      font-size: 12px;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <img
+    class="avatar"
+    src="https://i.pinimg.com/736x/82/72/2e/82722ea31f791071ec8513ef0ed15613.jpg"
+    alt="Аватарка Verity"
+  >
+
+  <div>
+    <div class="brand-name">[верити] verity ai</div>
+    <div class="username" id="headerUsername">@tuchencia_55</div>
+  </div>
+</header>
+
+<main>
+
+  <section class="welcome">
+    <h1>Создавай видео с ИИ</h1>
+    <p>Добро пожаловать в Verity AI.</p>
+  </section>
+
+  <section class="panel">
+    <div class="tabs">
+      <button class="active" id="textTab" onclick="showMode('text')">
+        Text to Video
+      </button>
+
+      <button id="imageTab" onclick="showMode('image')">
+        Image to Video
+      </button>
+    </div>
+
+    <div id="textMode">
+      <label class="field-label" for="prompt">
+        Опиши своё видео
+      </label>
+      <textarea id="prompt"
+        placeholder="Например: персонаж идёт по красивому городу..."></textarea>
+    </div>
+
+    <div id="imageMode" class="hidden">
+      <label class="field-label" for="imageUpload">
+        Загрузи изображения
+      </label>
+      <input id="imageUpload" type="file"
+        accept="image/*" multiple>
+    </div>
+
+    <label class="field-label">Модель</label>
+    <input value="Seedance 2.0 Fast" disabled>
+
+    <button class="generate" onclick="startGeneration()">
+      Создать видео
+    </button>
+
+    <p id="status" style="color:#6685a9;font-size:13px"></p>
+  </section>
+
+  <section class="panel">
+    <h3>История генераций</h3>
+    <p style="color:#8aa5c5">
+      Здесь будут отображаться созданные видео.
+    </p>
+  </section>
+
+  <section class="panel">
+    <h3 class="settings-title">Настройки</h3>
+
+    <label class="field-label" for="usernameInput">
+      Username
+    </label>
+
+    <input id="usernameInput"
+      placeholder="@твой_юзернейм">
+
+    <button class="secondary" onclick="saveUsername()">
+      Сохранить username
+    </button>
+  </section>
+
+</main>
+
+<footer>
+  Verity AI · AI Video Generator
+</footer>
+
+<script>
+  let mode = "text";
+
+  const savedUsername =
+    localStorage.getItem("verity_username") || "@tuchencia_55";
+
+  document.getElementById("headerUsername").textContent =
+    savedUsername;
+
+  document.getElementById("usernameInput").value =
+    savedUsername;
+
+  function showMode(selected) {
+    mode = selected;
+
+    document.getElementById("textMode").classList.toggle(
+      "hidden", selected !== "text"
+    );
+
+    document.getElementById("imageMode").classList.toggle(
+      "hidden", selected !== "image"
+    );
+
+    document.getElementById("textTab").classList.toggle(
+      "active", selected === "text"
+    );
+
+    document.getElementById("imageTab").classList.toggle(
+      "active", selected === "image"
+    );
+  }
+
+  function saveUsername() {
+    let username =
+      document.getElementById("usernameInput").value.trim();
+
+    if (!username) {
+      alert("Введи username");
+      return;
+    }
+
+    if (!username.startsWith("@")) {
+      username = "@" + username;
+    }
+
+    localStorage.setItem("verity_username", username);
+
+    document.getElementById("headerUsername").textContent =
+      username;
+
+    document.getElementById("usernameInput").value =
+      username;
+  }
+
+  function startGeneration() {
+    document.getElementById("status").textContent =
+      "Интерфейс готов. Для генерации необходимо подключить API.";
+  }
+</script>
+
+</body>
+</html>
