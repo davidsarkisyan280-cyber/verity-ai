@@ -1,1 +1,5 @@
-# Python standard library is sufficient.
+
+flask
+gunicorn
+requests
+flask-cors
